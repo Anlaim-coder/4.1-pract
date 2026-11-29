@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Dog API Practice</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        .breeds-list { columns: 4; list-style: none; padding: 0; }
+        .breeds-list li { margin-bottom: 4px; font-size: 14px; }
+        .results { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+        .card { border: 1px solid #ddd; padding: 10px; border-radius: 8px; text-align: center; }
+        .card img { max-width: 200px; max-height: 200px; border-radius: 4px; }
+        .invalid { color: red; font-style: italic; }
+        .input-area { margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px; }
+        input[type="text"] { width: 60%; padding: 8px; margin-right: 10px; }
+        button { padding: 8px 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🐕 Dog API</h1>
+
+    <!-- Блок с полным списком пород -->
+    <h2>Доступные породы:</h2>
+    <ul class="breeds-list">
+        {% for breed in all_breeds %}
+            <li>{{ breed }}</li>
+        {% empty %}
+            <li>Не удалось загрузить список пород.</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <!-- Форма ввода -->
+    <div class="input-area">
+        <form method="post">
+            {% csrf_token %}
+            <label for="breeds_input"><strong>Введите породы через запятую:</strong></label><br><br>
+            <input type="text"
+                   id="breeds_input"
+                   name="breeds_input"
+                   placeholder="african, chow, dingo"
+                   value="{{ user_input }}">
+            <button type="submit">Показать фото</button>
+        </form>
+    </div>
+
+    <!-- Результаты (картинки) -->
+    {% if results %}
+        <h2>Результаты:</h2>
+        <div class="results">
+            {% for item in results %}
+                <div class="card">
+                    {% if item.valid and item.image %}
+                        <h3>{{ item.name }}</h3>
+                        <img src="{{ item.image }}" alt="{{ item.name }}">
+                    {% elif item.valid %}
+                        <h3>{{ item.name }}</h3>
+                        <p class="invalid">Не удалось загрузить фото.</p>
+                    {% else %}
+                        <h3>{{ item.name }}</h3>
+                        <p class="invalid">Порода не найдена</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</body>
+</html>
