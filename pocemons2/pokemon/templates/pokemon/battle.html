@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тренировочный бой</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        .nav a { margin-right: 15px; text-decoration: none; color: blue; }
+        .battle-form { background: #f0f8ff; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .log { background: #333; color: #0f0; padding: 15px; border-radius: 8px;
+               font-family: monospace; white-space: pre-wrap; }
+        .winner { font-size: 1.4em; color: goldenrod; font-weight: bold; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>⚔️ Тренировочный бой</h1>
+
+    <div class="nav">
+        <a href="{% url 'pokemon:index' %}">Команда</a>
+        <a href="{% url 'pokemon:battle' %}">Тренировочный бой</a>
+    </div>
+
+    {% if team|length < 2 %}
+        <p class="error">Для боя нужно минимум два покемона в команде. Добавь ещё.</p>
+    {% else %}
+        <div class="battle-form">
+            <form method="post">
+                {% csrf_token %}
+                <label>Покемон 1:</label>
+                <select name="pokemon1" required>
+                    {% for p in team %}<option value="{{ p.name }}">{{ p.name }}</option>{% endfor %}
+                </select>
+                <br><br>
+                <label>Покемон 2:</label>
+                <select name="pokemon2" required>
+                    {% for p in team %}<option value="{{ p.name }}">{{ p.name }}</option>{% endfor %}
+                </select>
+                <br><br>
+                <button type="submit">Начать бой!</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if battle_log %}
+        <h2>Журнал боя</h2>
+        <div class="log">{% for line in battle_log %}{{ line }}
+{% endfor %}</div>
+        {% if winner %}
+            <p class="winner">🏆 Победитель: {{ winner }}</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

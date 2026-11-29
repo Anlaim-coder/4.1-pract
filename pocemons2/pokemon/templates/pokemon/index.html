@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Менеджер команды покемонов</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        .nav a { margin-right: 15px; text-decoration: none; color: blue; }
+        .search-box { margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px; }
+        .team-item { border: 1px solid #ddd; padding: 10px; margin: 10px 0;
+                     display: flex; align-items: center; gap: 15px; border-radius: 8px; }
+        .team-item img { width: 60px; height: 60px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>🐕 Менеджер команды покемонов</h1>
+
+    <div class="nav">
+        <a href="{% url 'pokemon:index' %}">Команда</a>
+        <a href="{% url 'pokemon:battle' %}">Тренировочный бой</a>
+    </div>
+
+    <div class="search-box">
+        <form method="get">
+            <label>Найти покемона:</label>
+            <input type="text" name="search" placeholder="например, pikachu"
+                   value="{{ search_query }}">
+            <button type="submit">Найти</button>
+        </form>
+
+        {% if search_result %}
+            <div style="margin-top: 15px; display: flex; align-items: center; gap: 15px;">
+                <img src="{{ search_result.sprite }}" alt="{{ search_result.name }}" width="80">
+                <div>
+                    <strong>{{ search_result.name }}</strong><br>
+                    Типы: {{ search_result.types|join:", " }}<br>
+                    HP: {{ search_result.hp }} | Атака: {{ search_result.attack }} |
+                    Защита: {{ search_result.defense }} | Скорость: {{ search_result.speed }}
+                    <form method="post" style="margin-top: 8px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="pokemon_name" value="{{ search_result.name }}">
+                        <button type="submit" name="add_pokemon">➕ Добавить в команду</button>
+                    </form>
+                </div>
+            </div>
+        {% elif search_query %}
+            <p class="error">Покемон "{{ search_query }}" не найден.</p>
+        {% endif %}
+    </div>
+
+    <h2>Моя команда</h2>
+    {% if team_details %}
+        {% for p in team_details %}
+            <div class="team-item">
+                <img src="{{ p.sprite }}" alt="{{ p.name }}">
+                <div style="flex-grow: 1;">
+                    <strong>{{ p.name }}</strong><br>
+                    Типы: {{ p.types|join:", " }}<br>
+                    HP: {{ p.hp }} | Атака: {{ p.attack }} |
+                    Защита: {{ p.defense }} | Скорость: {{ p.speed }}
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="pokemon_id" value="{{ p.id }}">
+                    <button type="submit" name="delete_pokemon" style="color: red;">🗑️ Удалить</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Команда пуста — найди и добавь покемонов через поиск выше.</p>
+    {% endif %}
+</body>
+</html>
